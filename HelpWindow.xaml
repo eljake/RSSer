@@ -1,0 +1,45 @@
+<Window x:Class="RSSer.HelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RSSer Help" Width="700" Height="650" MinWidth="400" MinHeight="300"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="Assets/RSSer.ico">
+    <DockPanel Margin="24">
+        <Button DockPanel.Dock="Bottom" Content="Close" IsCancel="True" MinWidth="80"
+                HorizontalAlignment="Right" Margin="0,16,0,0"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,16,0">
+                <StackPanel.Resources>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="TextWrapping" Value="Wrap"/>
+                        <Setter Property="Margin" Value="0,0,0,12"/>
+                        <Setter Property="FontSize" Value="14"/>
+                    </Style>
+                    <Style x:Key="SectionHeading" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                        <Setter Property="FontSize" Value="18"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="Margin" Value="0,8,0,8"/>
+                    </Style>
+                </StackPanel.Resources>
+                <TextBlock Text="RSSer Help" FontSize="26" FontWeight="Bold"/>
+                <TextBlock Text="RSSer is a small, free Windows RSS/ATOM reader designed to keep me informed without getting in the way. I wanted something simple that could monitor security news and other feeds quietly while I focused on my work."/>
+                <TextBlock Text="Simple by design" Style="{StaticResource SectionHeading}"/>
+                <TextBlock Text="Paste a feed URL, click Add feed, and you're ready. RSSer checks that the address actually returns an RSS or Atom feed before saving it. Each feed gets its own tab, keeping different sources organised and easy to browse. Double-click an entry to open the full article in your browser."/>
+                <TextBlock Text="Quietly working in the background" Style="{StaticResource SectionHeading}"/>
+                <TextBlock Text="Closing the window doesn't stop RSSer—it stays active in the system tray and continues checking your feeds. The tray icon changes when new entries arrive, and optional popup notifications let you know what's new."/>
+                <TextBlock Text="Feeds refresh every five minutes by default, but you can change the interval. Prefer fewer interruptions? Turn off the popups and check the tray icon when it suits you."/>
+                <TextBlock Text="Small details that make a difference" Style="{StaticResource SectionHeading}"/>
+                <TextBlock Text="• Unread indicators: a red line highlights inactive tabs with new entries."/>
+                <TextBlock Text="• Saved subscriptions: your feeds are remembered between sessions."/>
+                <TextBlock Text="• Easy sharing: the Feeds menu shows each feed's name and URL, with options to copy one address or all of them."/>
+                <TextBlock Text="• Light and dark themes: RSSer follows your Windows colour scheme."/>
+                <TextBlock Text="• Stay in control: mark feeds as read, refresh them manually, or exit completely from the tray menu."/>
+                <TextBlock Text="• No admin rights needed: the installer works only within your Windows account and includes the required .NET runtime."/>
+                <TextBlock Text="RSSer isn't trying to be a browser, a social platform, or an enormous news dashboard. It does one job: keeping an eye on the feeds you choose, with a straightforward interface and minimal fuss."/>
+                <TextBlock Text="Your feeds, quietly keeping you up to date." FontStyle="Italic"/>
+                <TextBox Text="Email author: eljake@gmail.com" IsReadOnly="True" TextWrapping="Wrap"
+                         BorderThickness="0" Background="Transparent" Padding="0" FontSize="14"
+                         AutomationProperties.Name="Author email address"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

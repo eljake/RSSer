@@ -1,0 +1,45 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+	 xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="RSSer"
+		   Manufacturer="Jacob Lindquist"
+		   Version="!(bind.FileVersion.RSSerExe)"
+		   UpgradeCode="d0341a83-fd09-4c84-887e-e9fa873ef75f"
+		   Scope="perUser">
+
+	<MajorUpgrade DowngradeErrorMessage="A newer version of RSSer is already installed." />
+	<MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+	<Icon Id="RSSer.ico" SourceFile="..\Assets\RSSer.ico" />
+	<Property Id="ARPPRODUCTICON" Value="RSSer.ico" />
+	<Property Id="ARPCOMMENTS" Value="Free software. A system tray RSS reader." />
+
+	<StandardDirectory Id="LocalAppDataFolder">
+	  <Directory Id="UserProgramsFolder" Name="Programs">
+		<Directory Id="INSTALLFOLDER" Name="RSSer" />
+	  </Directory>
+	</StandardDirectory>
+
+	<ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+	  <Component Guid="018dc793-9e45-478c-b416-a2c58d1c0334">
+		<File Id="RSSerExe" Source="$(var.PublishDir)RSSer.exe" />
+		<RegistryValue Root="HKCU" Key="Software\RSSer\Installer" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+		<RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
+		<RemoveFolder Id="RemoveUserProgramsFolder" Directory="UserProgramsFolder" On="uninstall" />
+	  </Component>
+	  <Component Directory="ProgramMenuFolder">
+		<Shortcut Id="StartMenuShortcut" Name="RSSer" Target="[INSTALLFOLDER]RSSer.exe"
+				  Description="System tray RSS reader" WorkingDirectory="INSTALLFOLDER" Icon="RSSer.ico" />
+		<RegistryValue Root="HKCU" Key="Software\RSSer\Installer" Name="Shortcut" Type="integer" Value="1" KeyPath="yes" />
+		<RemoveFolder Id="RemoveProgramMenuFolder" On="uninstall" />
+	  </Component>
+	</ComponentGroup>
+
+	<Feature Id="Main" Title="RSSer">
+	  <ComponentGroupRef Id="AppFiles" />
+	  <ComponentGroupRef Id="PayloadFiles" />
+	</Feature>
+
+	<ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+	<WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+  </Package>
+</Wix>

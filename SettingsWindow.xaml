@@ -1,0 +1,29 @@
+<Window x:Class="RSSer.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RSSer Settings" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="Assets/RSSer.ico">
+    <StackPanel Margin="20" MinWidth="320">
+        <TextBlock Text="Refresh interval (minutes)" FontWeight="SemiBold"/>
+        <TextBox x:Name="IntervalTextBox" Margin="0,6,0,4"/>
+        <TextBlock x:Name="IntervalHintTextBlock" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="12"/>
+        <CheckBox x:Name="ShowPopupsCheckBox" Content="Show tray popups for new entries" Margin="0,16,0,0"/>
+        <TextBlock Text="Keep entries (days)" FontWeight="SemiBold" Margin="0,16,0,0"/>
+        <Grid Margin="0,6,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="RetentionTextBox" MaxLength="4"/>
+            <Button Grid.Column="1" Content="Purge now" Margin="8,0,0,0" Padding="12,4" Click="PurgeButton_Click"/>
+        </Grid>
+        <TextBlock x:Name="RetentionHintTextBlock" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="12"/>
+        <TextBlock Text="Maximum entries per feed" FontWeight="SemiBold" Margin="0,16,0,0"/>
+        <TextBox x:Name="MaxEntriesTextBox" Margin="0,6,0,4" MaxLength="4"/>
+        <TextBlock x:Name="MaxEntriesHintTextBlock" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="12"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Save" IsDefault="True" MinWidth="80" Click="SaveButton_Click" Style="{DynamicResource AccentButtonStyle}"/>
+            <Button Content="Cancel" IsCancel="True" MinWidth="80" Margin="8,0,0,0"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

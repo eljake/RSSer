@@ -1,0 +1,27 @@
+<Project Sdk="WixToolset.Sdk/6.0.2">
+
+  <PropertyGroup>
+	<OutputName>RSSer-Setup</OutputName>
+	<InstallerPlatform>x64</InstallerPlatform>
+	<AppProject>$(MSBuildThisFileDirectory)..\RSSer.csproj</AppProject>
+	<AppPublishDir>$(MSBuildThisFileDirectory)obj\publish\</AppPublishDir>
+	<DefineConstants>PublishDir=$(AppPublishDir)</DefineConstants>
+	<!-- ICE91 warns about per-machine use; this package intentionally supports only per-user installs. -->
+	<SuppressIces>ICE91</SuppressIces>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<PackageReference Include="WixToolset.UI.wixext" Version="6.0.2" />
+  </ItemGroup>
+
+  <!-- Publishes a self-contained build of RSSer so the MSI does not require the .NET runtime. -->
+  <Target Name="PublishRSSer" BeforeTargets="BeforeBuild">
+	<RemoveDir Directories="$(AppPublishDir)" />
+	<Exec Command="dotnet publish &quot;$(AppProject)&quot; -c Release -r win-x64 --self-contained true -p:SatelliteResourceLanguages=en -o &quot;$(AppPublishDir.TrimEnd('\'))&quot;" />
+	<Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)GeneratePayload.ps1&quot; -PublishDirectory &quot;$(AppPublishDir.TrimEnd('\'))&quot; -OutputFile &quot;$(MSBuildThisFileDirectory)obj\Payload.wxs&quot;" />
+	<ItemGroup>
+	  <Compile Include="$(MSBuildThisFileDirectory)obj\Payload.wxs" />
+	</ItemGroup>
+  </Target>
+
+</Project>

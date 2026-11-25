@@ -1,0 +1,52 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>Assets\RSSer.ico</ApplicationIcon>
+    <Version>2.0.0</Version>
+    <Product>RSSer</Product>
+    <Company>Jacob Lindquist</Company>
+    <Copyright>By Jacob Lindquist 2002-2026</Copyright>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Installer\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="Installer\GeneratePayload.ps1" />
+    <None Include="Installer\License.rtf" />
+    <None Include="Installer\Package.wxs" />
+    <None Include="Installer\RSSer.Installer.wixproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\RSSer.ico" />
+    <Resource Include="Assets\RSSer.Unread.ico" />
+    <Resource Include="Assets\LLLabs.Light.png" />
+    <Resource Include="Assets\LLLabs.Dark.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
+  </ItemGroup>
+
+  <!-- Keep the counter outside obj so Clean does not reset release versions. -->
+  <Target Name="IncrementBuildVersion" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true' and '$(MSBuildProjectName)' == 'RSSer'">
+    <ReadLinesFromFile File="$(MSBuildProjectDirectory)\BuildNumber.txt">
+      <Output TaskParameter="Lines" PropertyName="PreviousBuildNumber" />
+    </ReadLinesFromFile>
+    <PropertyGroup>
+      <BuildNumber>$([MSBuild]::Add($(PreviousBuildNumber), 1))</BuildNumber>
+      <Version>2.0.$(BuildNumber)</Version>
+      <AssemblyVersion>$(Version).0</AssemblyVersion>
+      <FileVersion>$(Version).0</FileVersion>
+      <InformationalVersion>$(Version)</InformationalVersion>
+    </PropertyGroup>
+    <Error Condition="$(BuildNumber) &gt; 65535" Text="Build number exceeds the MSI version limit. Increase the release version and reset BuildNumber.txt." />
+    <WriteLinesToFile File="$(MSBuildProjectDirectory)\BuildNumber.txt" Lines="$(BuildNumber)" Overwrite="true" />
+  </Target>
+
+</Project>
