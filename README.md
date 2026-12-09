@@ -2,7 +2,7 @@
 
 **Free RSS/Atom feed reader for Windows**
 
-📥 **Download:** [RSSer-Setup.msi](https://github.com/eljake/RSSer/releases/latest/download/RSSer-Setup.msi). It's free. Sign in with an account that has access to this private repository.
+📥 **Download:** [RSSer-Setup.msi](https://github.com/eljake/RSSer/releases/latest/download/RSSer-Setup.msi). It's free. See the [2.0.27 release notes](https://github.com/eljake/RSSer/releases/tag/v2.0.27) for the latest changes.
 
 I built it because, as a security researcher, I needed a feed reader for a specific purpose with a particular set of requirements.
 
