@@ -41,6 +41,36 @@ public sealed class FeedSubscription : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    public CachedFeed CreateCache() => new(Url, Title, _hasLoaded, HasUnread,
+        Entries.ToList(), new Dictionary<string, DateTimeOffset>(_firstSeen, StringComparer.Ordinal));
+
+    public void Restore(CachedFeed cache, DateTimeOffset cutoff, int maxEntries)
+    {
+        if (cache.Url != Url)
+        {
+            throw new ArgumentException("The cached feed URL does not match this subscription.", nameof(cache));
+        }
+        _title = cache.Title;
+        _hasLoaded = cache.HasLoaded;
+        _knownEntryIds.Clear();
+        _firstSeen.Clear();
+        foreach (var (id, firstSeen) in cache.FirstSeen)
+        {
+            _knownEntryIds.Add(id);
+            _firstSeen.Add(id, firstSeen);
+        }
+        Entries.Clear();
+        foreach (var entry in cache.Entries)
+        {
+            Entries.Add(entry);
+        }
+        Purge(cutoff);
+        TrimTo(maxEntries);
+        SetUnread(cache.HasUnread);
+        OnPropertyChanged(nameof(Title));
+        SetStatus($"{Entries.Count} saved entries. Waiting to refresh...");
+    }
+
     public IReadOnlyList<FeedEntry> Update(string? title, IEnumerable<FeedEntry> entries, DateTimeOffset? cutoff = null, int maxEntries = 999)
     {
         if (!string.IsNullOrWhiteSpace(title))

@@ -5,7 +5,7 @@ namespace RSSer;
 
 public sealed class FeedStore(string filePath)
 {
-    public const string DefaultFeedUrl = "https://radar.cloudflare.com/zero-wire/feed";
+    public const string DefaultFeedUrl = "https://radar.cloudflare.com/zero-wire/cves/feed";
 
     public IReadOnlyList<string> LoadOrCreate()
     {

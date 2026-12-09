@@ -30,6 +30,7 @@
                 <TextBlock Text="Small details that make a difference" Style="{StaticResource SectionHeading}"/>
                 <TextBlock Text="• Unread indicators: a red line highlights inactive tabs with new entries."/>
                 <TextBlock Text="• Saved subscriptions: your feeds are remembered between sessions."/>
+                <TextBlock Text="• Saved entries: downloaded headlines and text are stored locally in %LOCALAPPDATA%\RSSer\Entries as JSON and reloaded before checking the network. Settings control how many entries to keep per feed (default 999) and for how long (default 30 days). Older articles no longer supplied by a feed cannot be downloaded retroactively. Removing a feed also deletes its saved entries."/>
                 <TextBlock Text="• Easy sharing: the Feeds menu shows each feed's name and URL, with options to copy one address or all of them."/>
                 <TextBlock Text="• Light and dark themes: RSSer follows your Windows colour scheme."/>
                 <TextBlock Text="• Stay in control: mark feeds as read, refresh them manually, or exit completely from the tray menu."/>

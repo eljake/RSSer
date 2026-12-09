@@ -21,6 +21,8 @@ public partial class MainWindow : Window
     private readonly AppSettings _settings = AppSettings.Load(SettingsPath);
     private readonly DispatcherTimer _refreshTimer = new();
     private readonly FeedStore _feedStore = new(Path.Combine(DataDirectory, "feeds.json"));
+    private readonly FeedEntryStore _entryStore = new(Path.Combine(DataDirectory, "Entries"));
+    private readonly HashSet<string> _unreadableEntryCaches = new(StringComparer.Ordinal);
     private readonly CancellationTokenSource _shutdownCancellation = new();
     private readonly Forms.NotifyIcon _notifyIcon;
     private readonly Icon _normalIcon;
@@ -67,6 +69,7 @@ public partial class MainWindow : Window
         _notifyIcon.ContextMenuStrip.Items.Add(new Forms.ToolStripSeparator());
         _notifyIcon.ContextMenuStrip.Items.Add("Exit", null, (_, _) => Dispatcher.InvokeAsync(ExitApplication));
         _notifyIcon.DoubleClick += (_, _) => Dispatcher.InvokeAsync(ShowWindow);
+        _notifyIcon.BalloonTipClicked += (_, _) => Dispatcher.InvokeAsync(ShowWindow);
         _refreshTimer.Interval = TimeSpan.FromMinutes(_settings.RefreshIntervalMinutes);
         _refreshTimer.Tick += async (_, _) => await RefreshFeedAsync();
         PopupsMenuItem.IsChecked = _settings.ShowPopups;
@@ -128,6 +131,10 @@ public partial class MainWindow : Window
         _trayPopupsItem.Checked = _settings.ShowPopups;
         SaveSettings();
         StatusTextBlock.Text = $"Settings saved. Feeds are checked {IntervalText}; popups {(_settings.ShowPopups ? "on" : "off")}; entries kept {_settings.RetentionDays} days, max {_settings.MaxEntriesPerFeed} per feed.";
+        foreach (var feed in Feeds)
+        {
+            SaveEntries(feed);
+        }
     }
 
     private DateTimeOffset RetentionCutoff => DateTimeOffset.UtcNow.AddDays(-_settings.RetentionDays);
@@ -137,7 +144,29 @@ public partial class MainWindow : Window
         var cutoff = DateTimeOffset.UtcNow.AddDays(-days);
         var removed = Feeds.Sum(feed => feed.Purge(cutoff));
         StatusTextBlock.Text = $"Purged {removed} entries older than {days} days.";
+        foreach (var feed in Feeds)
+        {
+            SaveEntries(feed);
+        }
         return removed;
+    }
+
+    private void SaveEntries(FeedSubscription feed)
+    {
+        if (_unreadableEntryCaches.Contains(feed.Url))
+        {
+            feed.SetStatus("Entry cache could not be loaded and has not been overwritten. Fix the file in %LOCALAPPDATA%\\RSSer\\Entries and restart to enable saving.");
+            return;
+        }
+        try
+        {
+            _entryStore.Save(feed.CreateCache());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            feed.SetStatus($"Could not save entries: {ex.Message}");
+            StatusTextBlock.Text = $"Could not save entries for {feed.Title}: {ex.Message}";
+        }
     }
 
     private void SetShowPopups(bool enabled)
@@ -168,7 +197,20 @@ public partial class MainWindow : Window
         {
             foreach (var url in _feedStore.LoadOrCreate())
             {
-                Feeds.Add(new FeedSubscription(url));
+                var feed = new FeedSubscription(url);
+                try
+                {
+                    if (_entryStore.Load(url) is { } cache)
+                    {
+                        feed.Restore(cache, RetentionCutoff, _settings.MaxEntriesPerFeed);
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+                {
+                    _unreadableEntryCaches.Add(url);
+                    StatusTextBlock.Text = $"Could not load saved entries for {url}: {ex.Message} The cache in %LOCALAPPDATA%\\RSSer\\Entries has not been overwritten.";
+                }
+                Feeds.Add(feed);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
@@ -180,6 +222,7 @@ public partial class MainWindow : Window
         {
             FeedTabs.SelectedIndex = 0;
         }
+        UpdateTrayState();
         _refreshTimer.Start();
         await RefreshFeedAsync();
     }
@@ -264,6 +307,7 @@ public partial class MainWindow : Window
         FeedTabs.SelectedItem = newFeed;
         FeedUrlTextBox.Clear();
         StatusTextBlock.Text = $"Added \u201c{newFeed.Title}\u201d. {Feeds.Count} saved feeds, checked {IntervalText}.";
+        SaveEntries(newFeed);
     }
 
     private void ShowAddFeedError(string message)
@@ -326,6 +370,15 @@ public partial class MainWindow : Window
         }
         UpdateTrayState();
         StatusTextBlock.Text = $"Feed removed. {Feeds.Count} saved feeds.";
+        try
+        {
+            _entryStore.Delete(feed.Url);
+            _unreadableEntryCaches.Remove(feed.Url);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            StatusTextBlock.Text = $"Feed removed, but could not delete its saved entries: {ex.Message}";
+        }
     }
 
     private async Task RefreshFeedAsync()
@@ -383,6 +436,7 @@ public partial class MainWindow : Window
 
             var newItems = feed.Update(parsed.Title, parsed.Entries, RetentionCutoff, _settings.MaxEntriesPerFeed);
             feed.SetStatus($"{feed.Entries.Count} entries. Checks {IntervalText}.");
+            SaveEntries(feed);
             UpdateTrayState();
             if (newItems.Count > 0 && _settings.ShowPopups)
             {
@@ -490,6 +544,7 @@ public partial class MainWindow : Window
         if (FeedTabs.SelectedItem is FeedSubscription feed)
         {
             feed.MarkAsRead();
+            SaveEntries(feed);
             UpdateTrayState();
         }
     }
@@ -503,6 +558,7 @@ public partial class MainWindow : Window
         foreach (var feed in Feeds)
         {
             feed.MarkAsRead();
+            SaveEntries(feed);
         }
         UpdateTrayState();
     }
